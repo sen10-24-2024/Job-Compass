@@ -282,12 +282,15 @@ public class DiagnosisServiceImpl implements DiagnosisService {
             taskIdFilter = new LinkedHashSet<>(ids);
         }
 
+        LocalDateTime startDateTime = query.startDate() != null ? query.startDate().atStartOfDay() : null;
+        LocalDateTime endDateTime = query.endDate() != null ? query.endDate().plusDays(1).atStartOfDay() : null;
+
         Page<DiagnosisReportEntity> page = diagnosisReportMapper.selectPage(
             Page.of(pageNo, pageSize),
             Wrappers.<DiagnosisReportEntity>lambdaQuery()
                 .eq(DiagnosisReportEntity::getUserId, userId)
-                .ge(query.startDate() != null, DiagnosisReportEntity::getGeneratedAt, query.startDate().atStartOfDay())
-                .lt(query.endDate() != null, DiagnosisReportEntity::getGeneratedAt, query.endDate().plusDays(1).atStartOfDay())
+                .ge(startDateTime != null, DiagnosisReportEntity::getGeneratedAt, startDateTime)
+                .lt(endDateTime != null, DiagnosisReportEntity::getGeneratedAt, endDateTime)
                 .in(taskIdFilter != null, DiagnosisReportEntity::getTaskId, taskIdFilter)
                 .orderByDesc(DiagnosisReportEntity::getGeneratedAt)
                 .select(
@@ -365,11 +368,10 @@ public class DiagnosisServiceImpl implements DiagnosisService {
     public void deleteReport(Long userId, Long reportId) {
         DiagnosisReportEntity reportEntity = getReportOrThrow(userId, reportId);
 
-        InterviewFeedbackEntity updateFeedback = new InterviewFeedbackEntity();
-        updateFeedback.setReportId(null);
         interviewFeedbackMapper.update(
-            updateFeedback,
+            null,
             Wrappers.<InterviewFeedbackEntity>lambdaUpdate()
+                .set(InterviewFeedbackEntity::getReportId, null)
                 .eq(InterviewFeedbackEntity::getUserId, userId)
                 .eq(InterviewFeedbackEntity::getReportId, reportId)
         );
@@ -800,11 +802,28 @@ public class DiagnosisServiceImpl implements DiagnosisService {
         if (lower.contains("vue") || lower.contains("react") || lower.contains("\u524d\u7aef") || lower.contains("frontend")) {
             return "FRONTEND";
         }
-        if (lower.contains("\u7b97\u6cd5") || lower.contains("machine learning") || lower.contains("ai")) {
+        if (lower.contains("\u7b97\u6cd5") || lower.contains("machine learning") || lower.contains("deep learning") || lower.contains("ai engineer")) {
             return "ALGORITHM";
         }
-        if (lower.contains("\u6d4b\u8bd5") || lower.contains("qa")) {
+        if (lower.contains("\u6d4b\u8bd5") || lower.contains("qa") || lower.contains("quality assurance")) {
             return "TEST";
+        }
+        if (lower.contains("ui\u8bbe\u8ba1") || lower.contains("ux\u8bbe\u8ba1") || lower.contains("\u89c6\u89c9\u8bbe\u8ba1") || lower.contains("\u4ea4\u4e92\u8bbe\u8ba1")
+            || lower.contains("figma") || lower.contains("sketch") || lower.contains("photoshop")
+            || lower.contains("ui/ux") || lower.contains("ux/ui") || lower.contains("\u8bbe\u8ba1\u5e08")) {
+            return "DESIGN";
+        }
+        if (lower.contains("\u4ea7\u54c1\u7ecf\u7406") || lower.contains("\u4ea7\u54c1\u8bbe\u8ba1") || lower.contains("\u9700\u6c42\u5206\u6790") || lower.contains("axure")
+            || lower.contains("product manager") || lower.contains("product designer")) {
+            return "PRODUCT";
+        }
+        if (lower.contains("\u7528\u6237\u8fd0\u8425") || lower.contains("\u5185\u5bb9\u8fd0\u8425") || lower.contains("\u6d3b\u52a8\u8fd0\u8425") || lower.contains("\u589e\u957f\u8fd0\u8425")
+            || lower.contains("\u65b0\u5a92\u4f53") || lower.contains("\u8fd0\u8425\u4e13\u5458") || lower.contains("\u8fd0\u8425\u7ecf\u7406")) {
+            return "OPERATION";
+        }
+        if (lower.contains("\u6570\u636e\u5206\u6790") || lower.contains("\u6570\u636e\u6316\u6398") || lower.contains("\u6570\u636e\u4ed3\u5e93") || lower.contains("bi")
+            || lower.contains("data analyst") || lower.contains("data engineer") || lower.contains("tableau")) {
+            return "DATA";
         }
         return "GENERAL";
     }

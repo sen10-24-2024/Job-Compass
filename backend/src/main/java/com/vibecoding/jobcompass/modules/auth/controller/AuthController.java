@@ -138,24 +138,24 @@ public class AuthController {
     }
 
     public record RegisterRequest(
-        @NotBlank(message = "Phone is required")
-        @Pattern(regexp = "^1\\d{10}$", message = "Phone format is invalid")
+        @NotBlank(message = "手机号不能为空")
+        @Pattern(regexp = "^1\\d{10}$", message = "手机号格式不正确")
         String phone,
-        @NotBlank(message = "Password is required")
-        @Size(min = 8, max = 64, message = "Password length must be between 8 and 64")
+        @NotBlank(message = "密码不能为空")
+        @Size(min = 8, max = 64, message = "密码长度须在8到64位之间")
         String password,
-        @NotBlank(message = "Nickname is required")
-        @Size(max = 64, message = "Nickname length must be <= 64")
+        @NotBlank(message = "昵称不能为空")
+        @Size(max = 64, message = "昵称长度不能超过64位")
         String nickname,
         boolean agreePolicy
     ) {
     }
 
     public record LoginRequest(
-        @NotBlank(message = "Phone is required")
-        @Pattern(regexp = "^1\\d{10}$", message = "Phone format is invalid")
+        @NotBlank(message = "手机号不能为空")
+        @Pattern(regexp = "^1\\d{10}$", message = "手机号格式不正确")
         String phone,
-        @NotBlank(message = "Password is required")
+        @NotBlank(message = "密码不能为空")
         String password
     ) {
     }

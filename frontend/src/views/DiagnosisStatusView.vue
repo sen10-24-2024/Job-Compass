@@ -50,13 +50,7 @@ const reportId = ref(null)
 const loading = ref(true)
 const timer = ref(null)
 
-const resolveErrorMessage = error => {
-  const message = String(error?.message || '').toLowerCase()
-  if (error?.code === 'ECONNABORTED' || message.includes('timeout')) {
-    return '网络连接超时请检查网络后重试'
-  }
-  return error?.message || '请求失败，请稍后重试'
-}
+const resolveErrorMessage = error => error?.message || '请求失败，请稍后重试'
 
 const isRunning = computed(() => ['PENDING', 'RUNNING', 'PROCESSING'].includes(status.value))
 const canRetry = computed(() => ['FAILED', 'TIMEOUT'].includes(status.value))

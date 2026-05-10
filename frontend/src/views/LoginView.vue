@@ -10,6 +10,9 @@
           <el-input v-model="form.password" type="password" show-password placeholder="请输入密码" />
         </el-form-item>
         <el-button type="primary" class="full" @click="onLogin">登录</el-button>
+        <div class="register-link">
+          没有账号？<el-link type="primary" @click="router.push('/register')">立即注册</el-link>
+        </div>
       </el-form>
     </el-card>
   </div>
@@ -42,11 +45,6 @@ const onLogin = async () => {
       router.push('/')
     }
   } catch (error) {
-    const message = String(error?.message || '').toLowerCase()
-    if (error?.code === 'ECONNABORTED' || message.includes('timeout')) {
-      ElMessage.error('网络连接超时请检查网络后重试')
-      return
-    }
     ElMessage.error(error?.message || '登录失败，请稍后重试')
   }
 }
@@ -71,5 +69,12 @@ const onLogin = async () => {
 
 .full {
   width: 100%;
+}
+
+.register-link {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+  color: #666;
 }
 </style>

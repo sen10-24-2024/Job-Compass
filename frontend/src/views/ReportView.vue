@@ -75,27 +75,54 @@
         </el-table-column>
       </el-table>
     </el-card>
+    <el-card style="margin-top: 16px;">
+      <template #header>面试反馈（可选）</template>
+      <el-form :model="feedback" label-width="140px" style="max-width: 520px;">
+        <el-form-item label="诊断前邀约数">
+          <el-input-number v-model="feedback.beforeInviteCount" :min="0" :max="999" style="width: 160px;" />
+        </el-form-item>
+        <el-form-item label="诊断后邀约数">
+          <el-input-number v-model="feedback.afterInviteCount" :min="0" :max="999" style="width: 160px;" />
+        </el-form-item>
+        <el-form-item label="备注">
+          <el-input
+            v-model="feedback.feedbackNote"
+            type="textarea"
+            :rows="3"
+            placeholder="可填写面试感受、改进效果等（选填）"
+            maxlength="500"
+            show-word-limit
+          />
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" :loading="feedbackSubmitting" @click="handleSubmitFeedback">提交反馈</el-button>
+          <span v-if="feedbackSubmitted" style="margin-left: 12px; color: #67c23a; font-size: 13px;">已提交</span>
+        </el-form-item>
+      </el-form>
+    </el-card>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { getActionPlan, getReportDetail, updateActionItemStatus } from '@/api/diagnosis'
+import { getActionPlan, getReportDetail, submitInterviewFeedback, updateActionItemStatus } from '@/api/diagnosis'
 
 const route = useRoute()
 const loading = ref(false)
 const report = ref(null)
 const actionPlan = ref([])
 
-const resolveErrorMessage = error => {
-  const message = String(error?.message || '').toLowerCase()
-  if (error?.code === 'ECONNABORTED' || message.includes('timeout')) {
-    return '网络连接超时请检查网络后重试'
-  }
-  return error?.message || '请求失败，请稍后重试'
-}
+const resolveErrorMessage = error => error?.message || '请求失败，请稍后重试'
+
+const feedback = reactive({
+  beforeInviteCount: 0,
+  afterInviteCount: 0,
+  feedbackNote: ''
+})
+const feedbackSubmitting = ref(false)
+const feedbackSubmitted = ref(false)
 
 const normalizeList = value => {
   if (Array.isArray(value)) {
@@ -215,6 +242,24 @@ const handleActionStatusChange = async (row, checked) => {
     ElMessage.success('行动项状态已更新')
   } catch (error) {
     ElMessage.error(resolveErrorMessage(error))
+  }
+}
+
+const handleSubmitFeedback = async () => {
+  feedbackSubmitting.value = true
+  try {
+    await submitInterviewFeedback({
+      reportId: Number(route.params.reportId),
+      beforeInviteCount: feedback.beforeInviteCount ?? 0,
+      afterInviteCount: feedback.afterInviteCount ?? 0,
+      feedbackNote: feedback.feedbackNote || undefined
+    })
+    feedbackSubmitted.value = true
+    ElMessage.success('反馈已提交，感谢你的反馈')
+  } catch (error) {
+    ElMessage.error(resolveErrorMessage(error))
+  } finally {
+    feedbackSubmitting.value = false
   }
 }
 

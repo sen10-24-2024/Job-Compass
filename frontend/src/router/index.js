@@ -7,6 +7,11 @@ const routes = [
     component: () => import('@/views/LoginView.vue')
   },
   {
+    path: '/register',
+    name: 'Register',
+    component: () => import('@/views/RegisterView.vue')
+  },
+  {
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
     meta: { requiresAuth: true },
@@ -19,11 +24,13 @@ const routes = [
       {
         path: 'jobs',
         name: 'Jobs',
+        meta: { requiresAuth: false },
         component: () => import('@/views/JobsView.vue')
       },
       {
         path: 'jobs/:jobId',
         name: 'JobDetail',
+        meta: { requiresAuth: false },
         component: () => import('@/views/JobDetailView.vue')
       },
       {
@@ -67,11 +74,13 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('job_compass_token')
-  if (to.meta.requiresAuth && !token) {
+  // 子路由显式设置 requiresAuth: false 时放行，否则继承父路由的 requiresAuth: true
+  const requiresAuth = to.matched.some(r => r.meta.requiresAuth) && to.meta.requiresAuth !== false
+  if (requiresAuth && !token) {
     next('/login')
     return
   }
-  if (to.path === '/login' && token) {
+  if ((to.path === '/login' || to.path === '/register') && token) {
     next('/')
     return
   }

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -68,13 +69,13 @@ public class UserController {
     public ApiResponse<Map<String, Object>> getPreferences() {
         Long userId = SecurityUtils.getCurrentUserIdOrThrow();
         UserPreferenceService.UserPreferenceData preferenceData = userPreferenceService.getByUserId(userId);
-        return ApiResponse.success(Map.of(
-            "preferredCities", preferenceData.preferredCities(),
-            "preferredJobTypes", preferenceData.preferredJobTypes(),
-            "expectedSalaryMin", preferenceData.expectedSalaryMin(),
-            "expectedSalaryMax", preferenceData.expectedSalaryMax(),
-            "preferredSkills", preferenceData.preferredSkills()
-        ));
+        Map<String, Object> result = new HashMap<>();
+        result.put("preferredCities", preferenceData.preferredCities());
+        result.put("preferredJobTypes", preferenceData.preferredJobTypes());
+        result.put("expectedSalaryMin", preferenceData.expectedSalaryMin());
+        result.put("expectedSalaryMax", preferenceData.expectedSalaryMax());
+        result.put("preferredSkills", preferenceData.preferredSkills());
+        return ApiResponse.success(result);
     }
 
     @PutMapping("/preferences")
@@ -90,13 +91,13 @@ public class UserController {
                 request.preferredSkills()
             )
         );
-        return ApiResponse.success(Map.of(
-            "preferredCities", preferenceData.preferredCities(),
-            "preferredJobTypes", preferenceData.preferredJobTypes(),
-            "expectedSalaryMin", preferenceData.expectedSalaryMin(),
-            "expectedSalaryMax", preferenceData.expectedSalaryMax(),
-            "preferredSkills", preferenceData.preferredSkills()
-        ));
+        Map<String, Object> result = new HashMap<>();
+        result.put("preferredCities", preferenceData.preferredCities());
+        result.put("preferredJobTypes", preferenceData.preferredJobTypes());
+        result.put("expectedSalaryMin", preferenceData.expectedSalaryMin());
+        result.put("expectedSalaryMax", preferenceData.expectedSalaryMax());
+        result.put("preferredSkills", preferenceData.preferredSkills());
+        return ApiResponse.success(result);
     }
 
     public record ProfileRequest(

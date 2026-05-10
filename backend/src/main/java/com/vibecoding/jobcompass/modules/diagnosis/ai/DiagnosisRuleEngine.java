@@ -1,5 +1,6 @@
 package com.vibecoding.jobcompass.modules.diagnosis.ai;
 
+import com.vibecoding.jobcompass.common.exception.AiServiceException;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -22,13 +23,34 @@ public class DiagnosisRuleEngine {
     private static final Pattern YEAR_PATTERN = Pattern.compile("(\\d+)\\s*(?:年|years?)", Pattern.CASE_INSENSITIVE);
 
     private static final List<String> SKILL_DICTIONARY = List.of(
+        // 后端/通用技术
         "Java", "Spring", "Spring Boot", "MySQL", "Redis", "Kafka", "Docker", "Kubernetes",
         "Python", "Golang", "Vue", "React", "JavaScript", "TypeScript", "Linux",
-        "Microservice", "Database", "Message Queue"
+        "Microservice", "Database", "Message Queue",
+        // 设计类
+        "Figma", "Sketch", "Photoshop", "Illustrator", "InDesign", "After Effects",
+        "UI设计", "UX设计", "交互设计", "视觉设计", "原型设计", "用户体验",
+        "UI", "UX", "设计规范", "设计系统", "品牌设计", "平面设计",
+        // 产品类
+        "Axure", "墨刀", "产品设计", "需求分析", "用户调研", "竞品分析",
+        "产品规划", "产品迭代", "PRD", "原型", "用户故事", "产品经理",
+        // 运营类
+        "用户运营", "内容运营", "活动运营", "数据运营", "社群运营",
+        "增长运营", "SEO", "SEM", "新媒体", "微信公众号", "抖音", "小红书",
+        "用户增长", "留存", "转化率", "DAU", "MAU",
+        // 数据类
+        "数据分析", "数据挖掘", "机器学习", "深度学习", "SQL", "Excel",
+        "Tableau", "Power BI", "Spark", "Hadoop", "数据仓库", "ETL",
+        "A/B测试", "统计分析", "R语言", "数据可视化"
     );
 
     public AiGatewayClient.ProfileResult buildProfileResult(String jdText, String resumeText, String detectedJobType) {
-        List<String> coreSkills = extractCoreSkills(jdText, detectedJobType);
+        List<String> dictionarySkills = extractSkillsByDictionary(jdText);
+        if (dictionarySkills.isEmpty() && "GENERAL".equals(detectedJobType)) {
+            throw new AiServiceException("C2003",
+                "岗位类型识别不足（GENERAL），且未从 JD 中提取到任何已知技能。请补充更详细的岗位描述或职位要求后重新发起诊断。");
+        }
+        List<String> coreSkills = extractCoreSkillsFromDictionary(dictionarySkills, detectedJobType);
         List<String> hardRequirements = extractSentencesByKeyword(jdText, List.of("must", "required", "need", "熟悉", "掌握"));
         List<String> softPreferences = extractSentencesByKeyword(jdText, List.of("preferred", "plus", "沟通", "团队", "协作"));
         Map<String, Double> dynamicWeights = defaultDynamicWeights();
@@ -94,6 +116,17 @@ public class DiagnosisRuleEngine {
             rawResponse,
             actionPlans
         );
+    }
+
+    private List<String> extractCoreSkillsFromDictionary(List<String> dictionarySkills, String detectedJobType) {
+        Set<String> skills = new LinkedHashSet<>(dictionarySkills);
+        if (skills.isEmpty() && StringUtils.hasText(detectedJobType)) {
+            skills.add(detectedJobType);
+        }
+        if (skills.isEmpty()) {
+            skills.addAll(List.of("Problem Solving", "Communication", "Engineering"));
+        }
+        return skills.stream().limit(8).toList();
     }
 
     private List<String> extractCoreSkills(String jdText, String detectedJobType) {

@@ -19,3 +19,5 @@ export const getActionPlan = reportId => http.get(`/diagnosis/reports/${reportId
 export const updateActionItemStatus = ({ reportId, itemId, status }) =>
   http.patch(`/diagnosis/reports/${reportId}/action-plan/${itemId}`, { status })
 
+export const submitInterviewFeedback = params => http.post('/feedback/interview', params)
+
