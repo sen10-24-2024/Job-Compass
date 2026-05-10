@@ -42,9 +42,9 @@ logging:
 #   model:    gpt-4o-mini
 # ============================================================
 ai:
-  mode: openai          # mock=规则引擎（无需API）  openai=真实AI大模型
-  base-url: https://lanyiapi.com/v1   # 填入你的 base url，例如 https://api.deepseek.com/v1
-  api-key: sk-qAMFlCDqDeEbR9hW8Us814AL57YqypLE4acGuwfu54gFD1ay     # 填入你的 API key
-  model: gpt-5.5         # 填入模型名，例如 deepseek-chat
+  mode: mock          # mock=规则引擎（无需API）  openai=真实AI大模型
+  base-url:    # 填入你的 base url，例如 https://api.deepseek.com/v1
+  api-key:     # 填入你的 API key
+  model:          # 填入模型名，例如 deepseek-chat
   connect-timeout-ms: 15000
   read-timeout-ms: 120000        # AI 生成需要较长时间，建议 120 秒
