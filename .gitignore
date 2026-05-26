@@ -1,3 +1,4 @@
+# Build outputs
 target/
 
 *.jar
@@ -5,21 +6,30 @@ target/
 *.war
 
 dist/
+build/
+coverage/
 
+# Dependencies
 node_modules/
 
+# Local dependency cache
 .m2/
 
+# Environment files
 .env
 .env.local
 .env.*.local
 !.env.example
 
+# IDE files
 .idea/
 .vscode/
 *.iml
 
+# OS files
 .DS_Store
 Thumbs.db
 
+# Runtime logs
 *.log
+logs/

@@ -1,24 +1,65 @@
-# frontend（Vue 3 + Vite）
+# Job Compass Frontend
+
+前端应用基于 Vue 3 + Vite 构建，负责市场洞察看板、职位检索、登录注册、收藏管理、AI 简历诊断流程、报告展示和个人中心等页面交互。
+
+## 技术栈
+
+| 技术 | 用途 |
+|---|---|
+| Vue 3 | 页面与组件开发 |
+| Vite | 本地开发与构建 |
+| Element Plus | 中后台 UI 组件 |
+| ECharts | 数据可视化图表 |
+| Pinia | 用户态与业务状态管理 |
+| Vue Router | 页面路由与登录守卫 |
+| Axios | HTTP 请求封装与拦截 |
 
 ## 启动步骤
 
 ```bash
-# 推荐 pnpm
 pnpm install
 pnpm dev
+```
 
-# 或 npm
+也可以使用 npm：
+
+```bash
 npm install
 npm run dev
 ```
 
-默认访问：`http://localhost:5173`
+默认访问地址：`http://localhost:5173`
+
+前端默认通过 Vite 代理将 `/api` 请求转发到后端：
+
+```env
+VITE_PROXY_TARGET=http://localhost:8080
+```
 
 ## 目录说明
 
-- `src/router`：路由与鉴权守卫
-- `src/store`：Pinia 状态管理
-- `src/views`：页面级组件
-- `src/api`：HTTP 客户端封装
-- `src/layouts`：主布局组件
+| 目录 | 说明 |
+|---|---|
+| `src/api` | Axios 实例、接口封装、错误处理 |
+| `src/router` | 路由配置与登录鉴权守卫 |
+| `src/store` | Pinia 模块，维护用户态和业务状态 |
+| `src/layouts` | 页面主布局 |
+| `src/views` | 登录、注册、洞察、职位、诊断、报告、收藏、历史、个人中心等页面 |
+| `src/styles` | 全局样式 |
+
+## 页面能力
+
+- **登录注册**：用户账号创建、登录态维护、鉴权失败处理。
+- **市场洞察**：技能热度、薪资分布、岗位趋势等图表展示。
+- **职位中心**：职位检索、条件筛选、详情查看和收藏操作。
+- **AI 诊断**：提交目标岗位与简历文本，展示任务状态并跳转报告。
+- **诊断报告**：展示评分、证据链、差距项和 7 天行动计划。
+- **个人中心**：维护个人资料、查看收藏和诊断历史。
+
+## 工程设计
+
+- 使用 `api` 层集中维护后端接口，页面不直接拼接请求细节。
+- 使用 Axios 拦截器统一注入 Token，并处理鉴权失效与业务错误。
+- 使用 Pinia 管理用户信息，配合路由守卫保护登录后页面。
+- 使用 ECharts 承载市场洞察图表，保证数据维度与业务筛选条件解耦。
 
